@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빛의 축제 2026</title>
+  <link rel="stylesheet" href="festival.css" />
+</head>
+<body>
+  <nav id="nav">
+    <div class="nav-bar">
+      <a class="logo">빛의 축제</a>
+      <ul class="menu">
+        <li><a href="#hero">홈</a></li>
+        <li><a href="#programs">프로그램</a></li>
+        <li><a href="#info">안내</a></li>
+        <li><a href="#register">참가신청</a></li>
+        <li><a href="#guestbook">방명록</a></li>
+        <li><a href="#footer">문의</a></li>
+      </ul>
+      <button id="burger" aria-label="메뉴">☰</button>
+    </div>
+    <div class="subnav">
+      <div class="subnav-inner">
+        <span>2026.09.12 토요일</span>
+        <span>시민광장 일대 · 입장 무료</span>
+      </div>
+    </div>
+  </nav>
+
+  <header id="hero">
+    <div class="hero-content">
+      <p class="hero-date">2026년 9월 12일, 토요일</p>
+      <h1>빛의 축제</h1>
+      <p class="subtitle">빛으로 수놓는 밤, 도시 전체가 무대가 됩니다</p>
+      <div class="cta">
+        <a href="#programs" class="btn primary">프로그램 보기</a>
+        <a href="#register" class="btn ghost">참가 신청</a>
+      </div>
+    </div>
+    <div class="hero-glow"></div>
+    <div id="tsparticles"></div>
+    <div id="dday-badge">
+      <span class="dday-text">D</span><span class="dday-num" id="dday-num">-3</span>
+    </div>
+  </header>
+
+  <section id="programs">
+    <h2 class="section-title">프로그램</h2>
+    <div class="cards">
+      <article class="card">
+        <div class="card-when">
+          <span class="when-time">19:00</span>
+          <span class="when-day">9월 12일</span>
+        </div>
+        <div class="card-body">
+          <h3>야간 빛 퍼레이드</h3>
+          <p class="card-desc">도심을 가로지르는 거대한 빛의 행렬이 펼쳐집니다. LED 퍼포먼스와 드론 쇼가 함께하는 축제의 개막작.</p>
+          <a href="#" class="card-link">자세히 보기</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-when">
+          <span class="when-time">14:00</span>
+          <span class="when-day">9월 12일</span>
+        </div>
+        <div class="card-body">
+          <h3>체험 워크숍</h3>
+          <p class="card-desc">랜턴 만들기, 빛 그림 그리기, 사운드 시각화까지. 온 가족이 함께 즐기는 참여형 프로그램.</p>
+          <a href="#" class="card-link">자세히 보기</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-when">
+          <span class="when-time">21:00</span>
+          <span class="when-day">9월 12일</span>
+        </div>
+        <div class="card-body">
+          <h3>라이브 피날레</h3>
+          <p class="card-desc">아티스트들의 라이브 무대와 화려한 불꽃놀이로 축제의 대단원을 장식합니다.</p>
+          <a href="#" class="card-link">자세히 보기</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-when">
+          <span class="when-time">12–22시</span>
+          <span class="when-day">9월 12일</span>
+        </div>
+        <div class="card-body">
+          <h3>푸드 마켓</h3>
+          <p class="card-desc">전국 푸드트럭과 로컬 맛집이 한자리에 모이는 미식 공간. 축제의 밤을 더욱 풍성하게 채워줍니다.</p>
+          <a href="#" class="card-link">자세히 보기</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="info-inner">
+      <h2 class="section-title">참가 안내</h2>
+      <ul class="info-list">
+        <li><strong>장소</strong> 시민광장 일대</li>
+        <li><strong>일시</strong> 2026년 9월 12일 토요일</li>
+        <li><strong>입장료</strong> 무료 (일부 워크숍 유료)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="register">
+    <div class="reg-inner">
+      <h2 class="section-title">참가 신청</h2>
+      <p class="reg-sub">참가할 프로그램을 선택하고 신청해주세요. 확인은 등록하신 연락처로 안내드립니다.</p>
+      <p class="reg-live">실시간 신청 <b id="reg-count">0</b>건</p>
+      <form id="reg-form" class="reg-form" novalidate>
+        <label class="field">
+          <span>이름</span>
+          <input type="text" id="reg-name" maxlength="40" required />
+        </label>
+        <label class="field">
+          <span>연락처</span>
+          <input type="tel" id="reg-phone" maxlength="20" placeholder="010-0000-0000" required />
+        </label>
+        <label class="field">
+          <span>이메일</span>
+          <input type="email" id="reg-email" maxlength="80" />
+        </label>
+        <label class="field">
+          <span>프로그램</span>
+          <select id="reg-program" required></select>
+        </label>
+        <label class="field">
+          <span>인원</span>
+          <input type="number" id="reg-size" min="1" max="20" value="1" />
+        </label>
+        <label class="field full">
+          <span>메모</span>
+          <textarea id="reg-notes" maxlength="300" placeholder="문의사항이 있으면 적어주세요"></textarea>
+        </label>
+        <button type="submit" class="btn primary">신청하기</button>
+      </form>
+      <p id="reg-status" class="reg-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="guestbook">
+    <div class="gb-inner">
+      <h2 class="section-title">방명록</h2>
+      <p class="gb-sub">축제에 남기고 싶은 한마디를 자유롭게 적어주세요</p>
+      <form id="gb-form" class="gb-form">
+        <input type="text" id="gb-name" placeholder="닉네임" maxlength="20" required />
+        <textarea id="gb-msg" placeholder="메시지를 입력하세요" maxlength="200" required></textarea>
+        <button type="submit" class="btn primary">남기기</button>
+      </form>
+      <ul id="gb-list" class="gb-list"></ul>
+      <p id="gb-empty" class="gb-empty">아직 작성된 글이 없어요. 첫 방명록을 남겨보세요!</p>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-logo">빛의 축제</p>
+        <p class="footer-tag">빛으로 수놓는 밤</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>바로가기</h4>
+          <a href="#hero">홈</a>
+          <a href="#programs">프로그램</a>
+          <a href="#info">안내</a>
+          <a href="#register">참가신청</a>
+          <a href="#guestbook">방명록</a>
+        </div>
+        <div>
+          <h4>문의</h4>
+          <a href="mailto:info@festival.kr">info@festival.kr</a>
+          <a href="tel:02-000-0000">02-000-0000</a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© 2026 빛의 축제 조직위원회. All rights reserved.</p>
+  </footer>
+
+  <div id="detail" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <header class="modal-head">
+        <div class="ribbon"><span>FBL</span></div>
+        <p class="modal-date" id="modal-date">9월 12일</p>
+        <h3 class="modal-title" id="modal-title"></h3>
+        <button class="modal-close" data-close aria-label="닫기">×</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="festival.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Secrets — DB 비밀번호, 환경변수
+.db-password.txt
+.env
+.env.*
+*.env
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node
+node_modules/
+
+# Supabase CLI 캐시 (루트만 — 프로젝트 내 축제 사이트/supabase/는 커밋)
+/supabase/
+
+# 로그
+*.log

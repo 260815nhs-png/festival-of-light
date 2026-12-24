@@ -1,0 +1,132 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: #1a1a2e;
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+}
+
+#game-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game {
+  display: block;
+  background: #2d2d44;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+}
+
+#hud {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  max-width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 20px;
+  font-weight: bold;
+  pointer-events: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+#hud #score { color: #ffd700; }
+#hud #speed { color: #4fc3f7; }
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 25, 0.85);
+  text-align: center;
+  padding: 20px;
+}
+
+#overlay.show { display: flex; }
+
+#overlay h1 {
+  font-size: 36px;
+  margin-bottom: 12px;
+  background: linear-gradient(90deg, #ff416c, #ff4b2b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#overlay p {
+  font-size: 16px;
+  color: #bbb;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+#start-btn {
+  padding: 14px 40px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(90deg, #ff416c, #ff4b2b);
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 75, 43, 0.4);
+}
+
+#start-btn:active { transform: translateY(0); }
+
+#touch-controls {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  max-width: 100%;
+  display: none;
+  justify-content: space-between;
+  padding: 20px;
+  pointer-events: none;
+}
+
+#touch-controls button {
+  width: 80px;
+  height: 80px;
+  font-size: 32px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#touch-controls button:active {
+  background: rgba(255, 75, 43, 0.5);
+}
+
+@media (pointer: coarse) {
+  #touch-controls { display: flex; }
+}

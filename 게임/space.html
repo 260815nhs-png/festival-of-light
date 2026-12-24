@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>우주선 게임</title>
+  <link rel="stylesheet" href="space.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game" width="480" height="720"></canvas>
+
+    <div id="hud">
+      <span id="score">0</span>
+      <span id="lives"></span>
+    </div>
+
+    <div id="overlay" class="show">
+      <h1 id="title">우주선 게임</h1>
+      <p id="message">← → 로 이동, 스페이스로 발사<br>또는 화면을 드래그하세요</p>
+      <button id="start-btn">시작하기</button>
+    </div>
+  </div>
+
+  <script src="space.js"></script>
+</body>
+</html>
