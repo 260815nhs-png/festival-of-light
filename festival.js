@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  var api = window.api || null;
   var sb = window.sb || null;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -174,14 +175,14 @@
     if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
   });
 
-  /* ===== GUESTBOOK (Supabase + Realtime, localStorage 폴백) ===== */
+  /* ===== GUESTBOOK (Backend API + Supabase Realtime + localStorage fallback) ===== */
   var gbForm = document.getElementById("gb-form");
   var gbName = document.getElementById("gb-name");
   var gbMsg = document.getElementById("gb-msg");
   var gbList = document.getElementById("gb-list");
   var gbEmpty = document.getElementById("gb-empty");
   var STORAGE_KEY = "festival-guestbook";
-  var gbMode = sb ? "supabase" : "local";
+  var gbMode = api ? "api" : "local";
   var entries = [];
 
   function fmtDate(ts) {
@@ -227,14 +228,10 @@
   }
 
   async function loadGb() {
-    if (gbMode === "supabase") {
+    if (gbMode === "api") {
       try {
-        const res = await sb.from("guestbook")
-          .select("id,nickname,message,created_at")
-          .order("created_at", { ascending: false })
-          .limit(100);
-        if (res.error) throw res.error;
-        entries = (res.data || []).map(function (r) {
+        const res = await api.getGuestbook();
+        entries = (res.entries || []).map(function (r) {
           return { id: r.id, name: r.nickname, msg: r.message, ts: r.created_at };
         });
       } catch (e) {
@@ -255,15 +252,11 @@
     var msg = gbMsg.value.trim();
     if (!name || !msg) return;
 
-    if (gbMode === "supabase") {
+    if (gbMode === "api") {
       try {
-        const res = await sb.from("guestbook")
-          .insert({ nickname: name, message: msg })
-          .select("id,nickname,message,created_at")
-          .single();
-        if (res.error) throw res.error;
-        if (!gbEntryExists(res.data.id)) {
-          entries.unshift({ id: res.data.id, name: res.data.nickname, msg: res.data.message, ts: res.data.created_at });
+        const res = await api.postGuestbook(name, msg);
+        if (res.entry && !gbEntryExists(res.entry.id)) {
+          entries.unshift({ id: res.entry.id, name: res.entry.nickname, msg: res.entry.message, ts: res.entry.created_at });
           renderGb();
         }
         gbForm.reset();
@@ -320,15 +313,12 @@
   var countsByTitle = {};
 
   async function loadPrograms() {
-    if (sb) {
+    if (api) {
       try {
-        const res = await sb.from("programs")
-          .select("id,title,time_label")
-          .order("sort_order", { ascending: true });
-        if (res.error) throw res.error;
-        if (res.data && res.data.length) {
-          populatePrograms(res.data);
-          res.data.forEach(function (p) { programsByTitle[p.title] = p; });
+        const res = await api.getPrograms();
+        if (res.programs && res.programs.length) {
+          populatePrograms(res.programs);
+          res.programs.forEach(function (p) { programsByTitle[p.title] = p; });
           return;
         }
       } catch (e) {
@@ -352,30 +342,26 @@
     var notes = document.getElementById("reg-notes").value.trim();
     var sel = regProgram.options[regProgram.selectedIndex];
     var programTitle = sel ? (sel.dataset.title || sel.value) : "";
-    var programId = sel && sel.dataset.id ? sel.dataset.id : null;
 
     if (!name || !phone) {
       setRegStatus("이름과 연락처를 입력해주세요.", "error");
       return;
     }
-    if (!sb) {
-      setRegStatus("현재 Supabase 연결이 없어 신청을 받을 수 없습니다. 잠시 후 다시 시도해주세요.", "error");
+    if (!api) {
+      setRegStatus("현재 서버 연결이 없어 신청을 받을 수 없습니다. 잠시 후 다시 시도해주세요.", "error");
       return;
     }
 
     setRegStatus("신청 중...", "pending");
     try {
-      const res = await sb.from("registrations").insert({
+      await api.postRegistration({
         name: name,
         phone: phone,
-        email: email || null,
-        program_id: programId,
-        program_title: programTitle,
+        email: email || undefined,
+        program_title: programTitle || undefined,
         party_size: size,
-        notes: notes || null,
-        status: "pending",
+        notes: notes || undefined,
       });
-      if (res.error) throw res.error;
       setRegStatus("신청이 완료되었습니다. 확인은 등록해주신 연락처로 안내드립니다.", "success");
       regForm.reset();
       loadRegCount();
@@ -385,13 +371,50 @@
     }
   });
 
+  /* ===== CONTACT FORM ===== */
+  var contactForm = document.getElementById("contact-form");
+  var contactStatus = document.getElementById("contact-status");
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var name = document.getElementById("contact-name").value.trim();
+      var email = document.getElementById("contact-email").value.trim();
+      var subject = document.getElementById("contact-subject").value.trim();
+      var message = document.getElementById("contact-message").value.trim();
+
+      if (!name || !email || !subject || !message) {
+        contactStatus.textContent = "모든 항목을 입력해주세요.";
+        contactStatus.className = "contact-status error";
+        return;
+      }
+      if (!api) {
+        contactStatus.textContent = "현재 서버 연결이 없습니다. 잠시 후 다시 시도해주세요.";
+        contactStatus.className = "contact-status error";
+        return;
+      }
+
+      contactStatus.textContent = "전송 중...";
+      contactStatus.className = "contact-status pending";
+      try {
+        await api.postContact({ name: name, email: email, subject: subject, message: message });
+        contactStatus.textContent = "문의가 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.";
+        contactStatus.className = "contact-status success";
+        contactForm.reset();
+      } catch (err) {
+        console.warn("문의 접수 실패", err);
+        contactStatus.textContent = "전송 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+        contactStatus.className = "contact-status error";
+      }
+    });
+  }
+
   /* ===== PROGRAM CLICK STATS ===== */
   async function loadClickCounts() {
-    if (!sb) return;
+    if (!api) return;
     try {
-      const res = await sb.rpc("get_click_counts");
-      if (res.error) throw res.error;
-      (res.data || []).forEach(function (row) {
+      const res = await api.getStats();
+      (res.click_counts || []).forEach(function (row) {
         countsByTitle[row.title] = row.click_count;
       });
     } catch (e) {
@@ -417,12 +440,9 @@
   }
 
   function logClick(title) {
-    if (!sb) return;
-    var prog = programsByTitle[title];
-    var row = { program_title: title };
-    if (prog && prog.id) row.program_id = prog.id;
-    sb.from("program_clicks").insert(row).then(function (res) {
-      if (res.error) console.warn("클릭 로그 실패", res.error);
+    if (!api) return;
+    api.logClick(title).catch(function (e) {
+      console.warn("클릭 로그 실패", e);
     });
     countsByTitle[title] = (countsByTitle[title] || 0) + 1;
     renderCardViews();
@@ -430,17 +450,16 @@
 
   /* ===== LIVE REGISTRATION COUNT ===== */
   async function loadRegCount() {
-    if (!sb || !regCountEl) return;
+    if (!api || !regCountEl) return;
     try {
-      const res = await sb.rpc("get_registration_count");
-      if (res.error) throw res.error;
-      regCountEl.textContent = (res.data != null ? res.data : 0);
+      const res = await api.getRegCount();
+      regCountEl.textContent = res.count != null ? res.count : 0;
     } catch (e) {
       console.warn("신청 수 로드 실패", e);
     }
   }
 
-  /* ===== REALTIME ===== */
+  /* ===== REALTIME (Supabase) ===== */
   var clickSyncTimer = null;
   function scheduleClickSync() {
     if (clickSyncTimer) return;

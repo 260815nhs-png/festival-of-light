@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관리자 대시보드 - 빛의 축제</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --carbon: #21242e;
+      --chrome-indigo: #3d4f97;
+      --signal: #f68d1f;
+      --amber: #ecab37;
+      --canvas: #7a8aba;
+      --canvas-soft: #9fbee7;
+      --periwinkle: #8ba1d4;
+      --platinum: #dedede;
+      --surface: #ffffff;
+      --ink: #21242e;
+      --ink-soft: #3d4f97;
+      --muted-indigo: #60619c;
+      --primary: #e60012;
+      --hairline: #5a5f8c;
+      --font: Arial, Helvetica, "Malgun Gothic", sans-serif;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--canvas);
+      background-image: linear-gradient(rgba(255,255,255,0.06), rgba(0,0,0,0.06));
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    .topbar {
+      background: var(--carbon);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--chrome-indigo);
+    }
+    .topbar h1 {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .topbar a {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--canvas-soft);
+      text-transform: uppercase;
+    }
+    .topbar a:hover { color: var(--amber); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    .login-panel {
+      max-width: 360px;
+      margin: 60px auto;
+      padding: 24px;
+      background: var(--platinum);
+      border: 1px solid var(--chrome-indigo);
+      border-radius: 6px;
+      text-align: center;
+    }
+    .login-panel h2 {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--chrome-indigo);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .login-panel input {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .login-panel button {
+      width: 100%;
+      padding: 8px;
+      background: var(--signal);
+      color: #fff;
+      border: 1px solid var(--chrome-indigo);
+      border-radius: 2px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .login-panel button:hover { filter: brightness(1.1); }
+    .login-panel .hint { font-size: 11px; color: var(--muted-indigo); margin-top: 10px; }
+    .login-panel .error { color: var(--primary); font-size: 11px; margin-top: 8px; font-weight: 700; }
+
+    .dashboard { display: none; }
+    .dashboard.active { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      padding: 12px;
+      background: var(--periwinkle);
+      border: 1px solid var(--chrome-indigo);
+      border-radius: 4px;
+      text-align: center;
+    }
+    .stat-card .label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--chrome-indigo);
+    }
+    .tab {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      background: var(--platinum);
+      border: 1px solid var(--hairline);
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--chrome-indigo);
+      color: #fff;
+      border-color: var(--chrome-indigo);
+    }
+    .tab:hover:not(.active) { background: var(--canvas-soft); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--platinum);
+      border: 1px solid var(--chrome-indigo);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    th {
+      background: var(--chrome-indigo);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: rgba(155, 190, 231, 0.2); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+    .badge.pending { background: var(--amber); color: var(--carbon); }
+    .badge.confirmed { background: #4caf50; color: #fff; }
+    .badge.cancelled { background: var(--primary); color: #fff; }
+    .badge.new { background: var(--signal); color: #fff; }
+    .badge.read { background: var(--canvas); color: #fff; }
+    .badge.replied { background: #4caf50; color: #fff; }
+    .badge.closed { background: var(--muted-indigo); color: #fff; }
+
+    .btn-sm {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--carbon);
+      color: var(--canvas-soft);
+      border: 1px solid var(--chrome-indigo);
+      border-radius: 2px;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .btn-sm:hover { background: var(--chrome-indigo); color: #fff; }
+    .btn-sm.danger:hover { background: var(--primary); }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted-indigo);
+      padding: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .topbar { flex-direction: column; gap: 6px; }
+      table { font-size: 11px; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>관리자 대시보드</h1>
+    <a href="festival.html">사이트로 돌아가기</a>
+  </div>
+
+  <div class="container">
+    <div id="login" class="login-panel">
+      <h2>관리자 로그인</h2>
+      <input type="password" id="key-input" placeholder="API 키를 입력하세요" />
+      <button id="login-btn">로그인</button>
+      <p class="hint">ADMIN_API_KEY 환경 변수에 설정된 값을 입력하세요.</p>
+      <p id="login-error" class="error"></p>
+    </div>
+
+    <div id="dashboard" class="dashboard">
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="registrations">참가신청</div>
+        <div class="tab" data-tab="guestbook">방명록</div>
+        <div class="tab" data-tab="inquiries">문의</div>
+      </div>
+
+      <div id="tab-registrations" class="tab-content active">
+        <table>
+          <thead>
+            <tr><th>이름</th><th>연락처</th><th>이메일</th><th>프로그램</th><th>인원</th><th>상태</th><th>일시</th><th>관리</th></tr>
+          </thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-guestbook" class="tab-content">
+        <table>
+          <thead>
+            <tr><th>닉네임</th><th>메시지</th><th>일시</th><th>관리</th></tr>
+          </thead>
+          <tbody id="gb-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-inquiries" class="tab-content">
+        <table>
+          <thead>
+            <tr><th>이름</th><th>이메일</th><th>제목</th><th>내용</th><th>상태</th><th>일시</th><th>관리</th></tr>
+          </thead>
+          <tbody id="inq-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var API_BASE = window.API_BASE_URL || "https://festival-of-light-api.onrender.com";
+    var key = localStorage.getItem("admin_key") || "";
+
+    function req(path, method, body) {
+      var opts = {
+        method: method || "GET",
+        headers: { "x-admin-key": key, "Content-Type": "application/json" },
+      };
+      if (body) opts.body = JSON.stringify(body);
+      return fetch(API_BASE + path, opts).then(function (r) {
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error(d.error || "요청 실패");
+          return d;
+        });
+      });
+    }
+
+    function fmtDate(ts) {
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      var p = function (n) { return n < 10 ? "0" + n : n; };
+      return p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+
+    function esc(s) {
+      var d = document.createElement("div");
+      d.textContent = s == null ? "" : String(s);
+      return d.innerHTML;
+    }
+
+    var login = document.getElementById("login");
+    var dashboard = document.getElementById("dashboard");
+    var keyInput = document.getElementById("key-input");
+    var loginBtn = document.getElementById("login-btn");
+    var loginErr = document.getElementById("login-error");
+
+    function showDashboard() {
+      login.style.display = "none";
+      dashboard.classList.add("active");
+      loadAll();
+    }
+
+    if (key) {
+      req("/api/admin/stats").then(function () {
+        showDashboard();
+      }).catch(function () {
+        localStorage.removeItem("admin_key");
+        key = "";
+      });
+    }
+
+    loginBtn.addEventListener("click", function () {
+      var v = keyInput.value.trim();
+      if (!v) { loginErr.textContent = "API 키를 입력하세요."; return; }
+      key = v;
+      req("/api/admin/stats").then(function () {
+        localStorage.setItem("admin_key", key);
+        loginErr.textContent = "";
+        showDashboard();
+      }).catch(function () {
+        loginErr.textContent = "인증 실패. 올바른 API 키를 입력하세요.";
+        key = "";
+      });
+    });
+
+    keyInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    function loadStats() {
+      req("/api/stats").then(function (d) {
+        var grid = document.getElementById("stats-grid");
+        var stats = [
+          { label: "참가신청", value: d.registration_count },
+          { label: "방명록", value: d.guestbook_count },
+          { label: "문의", value: d.inquiry_count },
+          { label: "총 클릭", value: (d.click_counts || []).reduce(function (s, c) { return s + Number(c.click_count); }, 0) },
+        ];
+        grid.innerHTML = stats.map(function (s) {
+          return '<div class="stat-card"><div class="label">' + s.label + '</div><div class="value">' + s.value + '</div></div>';
+        }).join("");
+      }).catch(function (e) { console.warn("stats load fail", e); });
+    }
+
+    function loadRegistrations() {
+      req("/api/admin/registrations").then(function (d) {
+        var tb = document.getElementById("reg-tbody");
+        var list = d.registrations || [];
+        if (!list.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="8">신청 내역이 없습니다.</td></tr>'; return; }
+        tb.innerHTML = list.map(function (r) {
+          return '<tr>' +
+            '<td>' + esc(r.name) + '</td>' +
+            '<td>' + esc(r.phone) + '</td>' +
+            '<td>' + esc(r.email) + '</td>' +
+            '<td>' + esc(r.program_title) + '</td>' +
+            '<td>' + r.party_size + '</td>' +
+            '<td><span class="badge ' + r.status + '">' + r.status + '</span></td>' +
+            '<td>' + fmtDate(r.created_at) + '</td>' +
+            '<td>' +
+              '<button class="btn-sm" onclick="updateReg(\'' + r.id + '\',\'confirmed\')">확정</button>' +
+              '<button class="btn-sm" onclick="updateReg(\'' + r.id + '\',\'cancelled\')">취소</button>' +
+              '<button class="btn-sm" onclick="updateReg(\'' + r.id + '\',\'pending\')">대기</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }).catch(function (e) { console.warn("reg load fail", e); });
+    }
+
+    function loadGuestbook() {
+      req("/api/admin/stats").then(function (d) {
+        var tb = document.getElementById("gb-tbody");
+        var list = d.guestbook || [];
+        if (!list.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="4">방명록이 없습니다.</td></tr>'; return; }
+        tb.innerHTML = list.map(function (r) {
+          return '<tr>' +
+            '<td>' + esc(r.nickname) + '</td>' +
+            '<td>' + esc(r.message) + '</td>' +
+            '<td>' + fmtDate(r.created_at) + '</td>' +
+            '<td><button class="btn-sm danger" onclick="delGb(\'' + r.id + '\')">삭제</button></td>' +
+          '</tr>';
+        }).join("");
+      }).catch(function (e) { console.warn("gb load fail", e); });
+    }
+
+    function loadInquiries() {
+      req("/api/admin/stats").then(function (d) {
+        var tb = document.getElementById("inq-tbody");
+        var list = d.inquiries || [];
+        if (!list.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="7">문의가 없습니다.</td></tr>'; return; }
+        tb.innerHTML = list.map(function (r) {
+          return '<tr>' +
+            '<td>' + esc(r.name) + '</td>' +
+            '<td>' + esc(r.email) + '</td>' +
+            '<td>' + esc(r.subject) + '</td>' +
+            '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">' + esc(r.message) + '</td>' +
+            '<td><span class="badge ' + r.status + '">' + r.status + '</span></td>' +
+            '<td>' + fmtDate(r.created_at) + '</td>' +
+            '<td>' +
+              '<button class="btn-sm" onclick="updateInq(\'' + r.id + '\',\'read\')">읽음</button>' +
+              '<button class="btn-sm" onclick="updateInq(\'' + r.id + '\',\'replied\')">답변</button>' +
+              '<button class="btn-sm" onclick="updateInq(\'' + r.id + '\',\'closed\')">종료</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }).catch(function (e) { console.warn("inq load fail", e); });
+    }
+
+    function loadAll() {
+      loadStats();
+      loadRegistrations();
+      loadGuestbook();
+      loadInquiries();
+    }
+
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+        document.querySelectorAll(".tab-content").forEach(function (x) { x.classList.remove("active"); });
+        t.classList.add("active");
+        document.getElementById("tab-" + t.dataset.tab).classList.add("active");
+      });
+    });
+
+    window.updateReg = function (id, status) {
+      req("/api/admin/registrations/" + id, "PATCH", { status: status }).then(function () { loadRegistrations(); loadStats(); });
+    };
+    window.delGb = function (id) {
+      if (!confirm("이 방명록을 삭제하시겠습니까?")) return;
+      req("/api/admin/guestbook/" + id, "DELETE").then(function () { loadGuestbook(); loadStats(); });
+    };
+    window.updateInq = function (id, status) {
+      req("/api/admin/contact/" + id, "PATCH", { status: status }).then(function () { loadInquiries(); });
+    };
+  })();
+  </script>
+</body>
+</html>
