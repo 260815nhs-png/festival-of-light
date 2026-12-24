@@ -6,11 +6,9 @@ const router = Router();
 
 router.get("/count", async (req, res, next) => {
   try {
-    const { count, error } = await supabase
-      .from("registrations")
-      .select("*", { count: "exact", head: true });
+    const { data, error } = await supabase.rpc("get_registration_count");
     if (error) throw error;
-    res.json({ count: count || 0 });
+    res.json({ count: data || 0 });
   } catch (e) { next(e); }
 });
 
@@ -41,7 +39,7 @@ router.post(
         if (prog?.id) programId = prog.id;
       }
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("registrations")
         .insert({
           name: req.body.name.trim(),
@@ -52,11 +50,9 @@ router.post(
           party_size: size,
           notes: req.body.notes?.trim() || null,
           status: "pending",
-        })
-        .select("id,status,created_at")
-        .single();
+        });
       if (error) throw error;
-      res.status(201).json({ registration: data });
+      res.status(201).json({ ok: true });
     } catch (e) { next(e); }
   }
 );

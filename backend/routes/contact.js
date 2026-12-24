@@ -15,18 +15,16 @@ router.post(
   ]),
   async (req, res, next) => {
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("contact_inquiries")
         .insert({
           name: req.body.name.trim(),
           email: req.body.email.trim(),
           subject: req.body.subject.trim(),
           message: req.body.message.trim(),
-        })
-        .select("id,created_at")
-        .single();
+        });
       if (error) throw error;
-      res.status(201).json({ inquiry: data });
+      res.status(201).json({ ok: true });
     } catch (e) { next(e); }
   }
 );
