@@ -1,0 +1,6 @@
+﻿*.db-password.txt
+.db-password.txt
+**/.db-password.txt
+.env
+/supabase/
+node_modules/
