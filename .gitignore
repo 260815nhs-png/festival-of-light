@@ -2,6 +2,7 @@
 .db-password.txt
 .env
 .env.*
+!**/.env.example
 *.env
 
 # OS / 에디터
